@@ -50,7 +50,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="dharma-modal-title"
         className="
-          relative z-10 w-full max-w-lg
+          relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain
           bg-washi p-6 shadow-2xl
         "
       >

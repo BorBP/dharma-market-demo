@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/producto/:slug", "destination": "/index.html" },
+    { "source": "/((?!assets/|favicon\\.svg$|icons\\.svg$).*)", "destination": "/index.html" }
+  ]
+}

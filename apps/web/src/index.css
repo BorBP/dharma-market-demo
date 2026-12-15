@@ -7,6 +7,7 @@
   --color-stone: #D7D0C5;
   --color-shu: #B83A32;
   --color-indigo: #343F59;
+  --color-success: #4A7C59;
   --color-muted: #77736D;
   --color-border: #D9D3C9;
 
@@ -18,6 +19,8 @@
 }
 
 :root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: light;
   font-family: var(--font-body);
   color: var(--color-sumi);
   background: var(--color-washi);
@@ -34,6 +37,9 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
 }
 
 body {
@@ -48,6 +54,21 @@ textarea {
   font: inherit;
 }
 
+button,
+a,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+summary,
+[role="button"] {
+  /* Evita seleccionar el texto de controles al mantener pulsado en móvil */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 button {
   cursor: pointer;
 }
@@ -56,7 +77,9 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--color-shu);
   outline-offset: 3px;
 }
@@ -81,6 +104,15 @@ textarea:focus-visible {
   background-size: 5px 5px;
 }
 
+@media (pointer: coarse) {
+  /* Previene zoom automático de iOS Safari en inputs menores a 16 px y asegura área táctil mínima */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -89,5 +121,9 @@ textarea:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  button:active:not(:disabled) {
+    transform: none !important;
   }
 }

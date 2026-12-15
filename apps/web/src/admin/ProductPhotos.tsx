@@ -81,7 +81,7 @@ export default function ProductPhotos({ images, onChange, uploading, setUploadin
         <div className="flex flex-wrap items-end gap-2">
           <div className="min-w-0 flex-1 basis-44">
             <Field label="URL de la foto">
-              <input className={fieldClass} type="text" inputMode="url" placeholder="https://…" value={url} onChange={(event) => setUrl(event.target.value)} onKeyDown={handleUrlKey} />
+              <input aria-label="URL de la foto" className={fieldClass} type="text" inputMode="url" placeholder="https://…" value={url} onChange={(event) => setUrl(event.target.value)} onKeyDown={handleUrlKey} />
             </Field>
           </div>
           <Button type="button" variant="outline" onClick={addUrl}>Agregar URL</Button>

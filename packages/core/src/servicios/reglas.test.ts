@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateCoupon } from "./cupones";
 import { calculateShipping } from "./envio";
-import { validateRut } from "../utilidades/rut";
+import { formatRut, validateRut } from "../utilidades/rut";
 
 describe("reglas de compra", () => {
   it("aplica un cupón normalizado y respeta el mínimo", () => {
@@ -17,5 +17,14 @@ describe("reglas de compra", () => {
   it("valida el dígito verificador del RUT", () => {
     expect(validateRut("12.345.678-5")).toBe(true);
     expect(validateRut("12.345.678-9")).toBe(false);
+  });
+  it("formatea RUT válidos y maneja entradas malformadas sin NaN", () => {
+    expect(formatRut("12345678-5")).toBe("12.345.678-5");
+    expect(formatRut("12345678k")).toBe("12.345.678-K");
+    expect(formatRut("1")).toBe("1");
+    expect(formatRut("---")).toBe("");
+    expect(formatRut("abc-k")).not.toContain("NaN");
+    expect(formatRut("12.34a.678-5")).not.toContain("NaN");
+    expect(formatRut("12345678-x")).toBe("12345678X");
   });
 });

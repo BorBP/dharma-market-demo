@@ -1,4 +1,4 @@
-import { formatCLP } from "@dharma/core";
+import { canTransitionOrderStatus, formatCLP } from "@dharma/core";
 import type { OrderStatus, Product } from "@dharma/core";
 import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
@@ -178,11 +178,23 @@ export default function HistoryPage({ notify }: { notify: Notify }) {
                     aria-label={"Estado del pedido " + order.number}
                     value={order.status}
                     onChange={(event) => {
-                      updateOrderStatus(order.id, event.target.value as OrderStatus);
-                      notify("Estado del pedido actualizado.");
+                      const nextStatus = event.target.value as OrderStatus;
+                      if (updateOrderStatus(order.id, nextStatus)) {
+                        notify("Estado del pedido actualizado.");
+                      } else {
+                        notify("Transición de estado no permitida.", "error");
+                      }
                     }}
                   >
-                    {Object.entries(statusLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                    {Object.entries(statusLabels).map(([id, label]) => (
+                      <option
+                        key={id}
+                        value={id}
+                        disabled={id !== order.status && !canTransitionOrderStatus(order.status, id as OrderStatus)}
+                      >
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </Cell>
               </tr>

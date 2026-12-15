@@ -11,6 +11,7 @@ import type {
   Coupon,
   Customer,
   Order,
+  OrderStatus,
   Product,
   Purchase,
   RecommendationWeights,
@@ -74,7 +75,7 @@ export type DharmaState = DharmaData & {
   setUser: (user: Customer | null) => void;
   checkout: (options?: CheckoutOptions) => Order | null;
   addOrder: (order: Order) => void;
-  updateOrderStatus: (orderId: string, status: Order["status"]) => void;
+  updateOrderStatus: (orderId: string, status: Order["status"]) => boolean;
 
   updatePreferences: (preferences: Partial<UserPreferences>) => void;
   addEvent: (event: AnalyticsEvent) => void;
@@ -88,6 +89,19 @@ export type DharmaState = DharmaData & {
 };
 
 const storageVersion = 2;
+
+const allowedOrderTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
+  pendiente: ["preparando", "despachado", "entregado", "cancelado"],
+  preparando: ["despachado", "entregado", "cancelado"],
+  despachado: ["entregado", "devuelto"],
+  entregado: ["devuelto"],
+  cancelado: [],
+  devuelto: []
+};
+
+export function canTransitionOrderStatus(from: OrderStatus, to: OrderStatus): boolean {
+  return allowedOrderTransitions[from].includes(to);
+}
 
 function createInitialData(): DharmaData {
   return {
@@ -300,9 +314,31 @@ export function createDharmaStore(storage: AdaptadorAlmacenamiento) {
         },
 
         updateOrderStatus: (orderId, status) => {
-          set((state) => ({
-            orders: state.orders.map((order) => order.id === orderId ? { ...order, status } : order)
-          }));
+          const state = get();
+          const current = state.orders.find((order) => order.id === orderId);
+          if (!current || !canTransitionOrderStatus(current.status, status)) return false;
+
+          const orders = state.orders.map((order) =>
+            order.id === orderId ? { ...order, status } : order
+          );
+
+          // Solo cancelado y devuelto reponen stock; los estados terminales impiden doble reposición.
+          if (status === "cancelado" || status === "devuelto") {
+            const stocks = new Map<string, number>();
+            for (const item of current.items) {
+              if (!Object.hasOwn(state.inventory, item.variantId)) continue;
+              if (!isNonnegativeInteger(item.quantity) || item.quantity === 0) continue;
+              const baseStock = stocks.get(item.variantId) ?? (state.inventory[item.variantId] ?? 0);
+              const restored = baseStock + item.quantity;
+              if (isNonnegativeInteger(restored)) stocks.set(item.variantId, restored);
+            }
+            const products = updateStocks(state.products, stocks);
+            set({ ...catalogState(products, state.cart), orders });
+            return true;
+          }
+
+          set({ orders });
+          return true;
         },
 
         updatePreferences: (preferences) => {

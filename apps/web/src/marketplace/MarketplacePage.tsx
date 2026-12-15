@@ -58,7 +58,7 @@ export default function MarketplacePage() {
             <a href="#catalogo" className="market-button market-button--hero">Explorar catálogo <span aria-hidden="true">↓</span></a>
           </div>
           <div className="market-hero__photo" aria-hidden="true">
-            <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1400&q=82" alt="" fetchPriority="high" />
+            <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1400&q=82" alt="" width={1400} height={933} fetchPriority="high" />
           </div>
         </section>
       )}

@@ -38,7 +38,7 @@ export default function ProductsPage({ notify }: { notify: Notify }) {
       />
       <div className="grid items-end gap-4 rounded-brand border border-border bg-white p-4 sm:grid-cols-[minmax(0,24rem)_minmax(10rem,13rem)]">
         <Field label="Buscar productos">
-          <input type="search" className={fieldClass} placeholder="Nombre, tipo o código" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input aria-label="Buscar productos" type="search" className={fieldClass} placeholder="Nombre, tipo o código" value={query} onChange={(event) => setQuery(event.target.value)} />
         </Field>
         <Field label="Estado de venta">
           <select className={fieldClass} value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -48,7 +48,7 @@ export default function ProductsPage({ notify }: { notify: Notify }) {
           </select>
         </Field>
       </div>
-      <p className="text-sm text-indigo" aria-live="polite">{visible.length} {visible.length === 1 ? "producto" : "productos"}</p>
+      <p className="text-sm tabular-nums text-indigo" aria-live="polite">{visible.length} {visible.length === 1 ? "producto" : "productos"}</p>
       {visible.length ? (
         <Table label="Catálogo de productos" columns={["Producto", "Precio", "Stock", "Estado", "Acciones"]}>
           {visible.map((product) => {

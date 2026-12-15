@@ -11,7 +11,7 @@
 		"build:web": "pnpm --filter @dharma/web build",
 		"dev:mobile": "pnpm --filter @dharma/mobile start",
 		"web:preview": "pnpm --filter @dharma/web preview",
-		"test": "pnpm --filter @dharma/core test",
+		"test": "pnpm -r test",
 		"typecheck": "pnpm -r typecheck",
 		"lint": "pnpm -r lint",
 		"audit": "pnpm audit",

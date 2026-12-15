@@ -6,7 +6,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { useDharmaStore } from "../tienda";
-import { activities, formatSize, parseCLP, productLabels, productTypes, searchKey, sizes } from "./admin-utils";
+import { activities, createFallbackId, formatSize, parseCLP, productLabels, productTypes, searchKey, sizes } from "./admin-utils";
 import { Field, fieldClass, outlineLinkClass, PageHeading } from "./AdminUi";
 import type { Notify } from "./AdminUi";
 import { hasImageStorageSpace } from "./product-photos";
@@ -62,7 +62,7 @@ function ProductForm({ product, notify }: { product?: Product; notify: Notify })
     const catalogColor = useDharmaStore.getState().products
       .flatMap((entry) => entry.colors)
       .find((color) => searchKey(color.name) === searchKey(name) && color.hex.toLowerCase() === colorHex.toLowerCase());
-    const id = original?.id ?? catalogColor?.id ?? crypto.randomUUID();
+    const id = original?.id ?? catalogColor?.id ?? createFallbackId();
     setColors([...colors, { id, name, hex: colorHex }]);
     setColorName("");
     setColorError("");
@@ -194,10 +194,10 @@ function ProductForm({ product, notify }: { product?: Product; notify: Notify })
             </select>
           </Field>
           <Field label="Precio (CLP)">
-            <input name="price" inputMode="numeric" className={fieldClass} placeholder="$24.990" onBlur={formatPriceField} defaultValue={product ? formatCLP(product.price) : ""} required />
+            <input aria-label="Precio (CLP)" name="price" inputMode="numeric" className={fieldClass + " tabular-nums"} placeholder="$24.990" onBlur={formatPriceField} defaultValue={product ? formatCLP(product.price) : ""} required />
           </Field>
           <Field label="Precio anterior (CLP)" hint="Opcional">
-            <input name="previousPrice" inputMode="numeric" className={fieldClass} placeholder="$29.990" onBlur={formatPriceField} defaultValue={product?.previousPrice === undefined ? "" : formatCLP(product.previousPrice)} />
+            <input aria-label="Precio anterior (CLP)" name="previousPrice" inputMode="numeric" className={fieldClass + " tabular-nums"} placeholder="$29.990" onBlur={formatPriceField} defaultValue={product?.previousPrice === undefined ? "" : formatCLP(product.previousPrice)} />
           </Field>
           <label className="flex min-h-11 items-center gap-2 text-sm font-medium sm:col-span-2">
             <input type="checkbox" name="active" defaultChecked={product?.active ?? true} className="accent-indigo" />
@@ -239,7 +239,7 @@ function ProductForm({ product, notify }: { product?: Product; notify: Notify })
             <legend className="mb-2 text-sm font-medium">Colores disponibles</legend>
             <div className="flex flex-wrap items-end gap-2">
               <Field label="Nombre del color">
-                <input className={fieldClass} value={colorName} placeholder="Índigo" onChange={(event) => { setColorName(event.target.value); setColorError(""); }} onKeyDown={colorKey} />
+                <input aria-label="Nombre del color" className={fieldClass} value={colorName} placeholder="Índigo" onChange={(event) => { setColorName(event.target.value); setColorError(""); }} onKeyDown={colorKey} />
               </Field>
               <Field label="Tono">
                 <input type="color" className="h-11 w-14 rounded-brand border border-border p-1" value={colorHex} onChange={(event) => setColorHex(event.target.value)} />
@@ -254,10 +254,10 @@ function ProductForm({ product, notify }: { product?: Product; notify: Notify })
                     type="color"
                     aria-label={"Tono de " + name}
                     value={hex}
-                    className="h-8 w-8 rounded-brand border border-border p-0.5"
+                    className="h-11 w-11 shrink-0 rounded-brand border border-border p-1"
                     onChange={(event) => setColors(colors.map((color, position) => position === index ? { ...color, hex: event.target.value } : color))}
                   />
-                  <span className="break-all">{name}</span>
+                  <span className="min-w-0 break-words">{name}</span>
                   <Button type="button" variant="ghost" className="!px-2" onClick={() => setColors(colors.filter((color) => color.id !== id))} aria-label={"Quitar color " + name}>Quitar</Button>
                 </li>
               ))}

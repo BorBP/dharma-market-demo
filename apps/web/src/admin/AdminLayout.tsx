@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-route
 import { Button } from "../components/ui/Button";
 import { Toast } from "../components/ui/Toast";
 import { Field, fieldClass } from "./AdminUi";
+import { readAdminSession, writeAdminSession } from "./admin-utils";
 import DashboardPage from "./DashboardPage";
 import HistoryPage from "./HistoryPage";
 import InventoryPage from "./InventoryPage";
@@ -11,7 +12,6 @@ import ProductsPage from "./ProductsPage";
 import ProductEditorPage from "./ProductEditorPage";
 import "./admin.css";
 
-const roleKey = "dharma:admin:role";
 const sections = [
   { path: "dashboard", label: "Resumen" },
   { path: "productos", label: "Productos" },
@@ -69,7 +69,7 @@ function DemoAccess({ onEnter, main }: { onEnter: () => void; main: Ref<HTMLElem
           {invalid && <p id="admin-pin-error" role="alert" className="text-sm text-shu">El PIN ingresado es incorrecto.</p>}
           <div className="flex flex-wrap items-center gap-4">
             <Button type="submit">Entrar como administrador</Button>
-            <Link to="/" className="py-2 text-sm text-indigo underline underline-offset-4">Ir a la tienda</Link>
+            <Link to="/" className="inline-flex min-h-11 items-center py-2 text-sm text-indigo underline underline-offset-4">Ir a la tienda</Link>
           </div>
         </form>
       </div>
@@ -78,7 +78,7 @@ function DemoAccess({ onEnter, main }: { onEnter: () => void; main: Ref<HTMLElem
 }
 
 export default function AdminLayout() {
-  const [isAdmin, setIsAdmin] = useState(() => sessionStorage.getItem(roleKey) === "admin");
+  const [isAdmin, setIsAdmin] = useState(readAdminSession);
 
   const { notify, toast } = useNotice();
   const main = useRef<HTMLElement>(null);
@@ -89,12 +89,12 @@ export default function AdminLayout() {
   }, [isAdmin, pathname]);
 
   function enter() {
-    sessionStorage.setItem(roleKey, "admin");
+    writeAdminSession(true);
     setIsAdmin(true);
   }
 
   function exit() {
-    sessionStorage.removeItem(roleKey);
+    writeAdminSession(false);
     setIsAdmin(false);
   }
 

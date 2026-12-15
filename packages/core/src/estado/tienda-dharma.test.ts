@@ -162,4 +162,95 @@ describe("catálogo e inventario persistidos", () => {
       expect(age).toBeLessThan(60 * 24 * 60 * 60 * 1000);
     }
   });
+
+  it("ajusta las cantidades del carrito cuando baja el stock y elimina si llega a cero", async () => {
+    const store = await readyStore();
+    expect(store.getState().addToCart({ ...firstItem, quantity: 5 })).toBe(true);
+    expect(store.getState().setVariantStock(firstVariant.id, 3)).toBe(true);
+    expect(store.getState().cart).toEqual([{ ...firstItem, quantity: 3 }]);
+
+    expect(store.getState().setVariantStock(firstVariant.id, 0)).toBe(true);
+    expect(store.getState().cart).toEqual([]);
+  });
+
+  it("actualiza cantidades, elimina ítems y guarda cupones personalizados", async () => {
+    const store = await readyStore();
+    expect(store.getState().addToCart(firstItem)).toBe(true);
+    store.getState().updateQuantity(firstVariant.id, 4);
+    expect(store.getState().cart).toEqual([{ ...firstItem, quantity: 4 }]);
+
+    store.getState().updateQuantity(firstVariant.id, firstVariant.stock + 5);
+    expect(store.getState().cart).toEqual([{ ...firstItem, quantity: 4 }]);
+
+    store.getState().updateQuantity(firstVariant.id, 0);
+    expect(store.getState().cart).toEqual([]);
+
+    expect(store.getState().addToCart(secondItem)).toBe(true);
+    store.getState().removeFromCart(secondVariant.id);
+    expect(store.getState().cart).toEqual([]);
+
+    store.getState().saveCoupon({
+      code: "TEST15",
+      description: "15% demo",
+      type: "percentage",
+      value: 15,
+      minimumPurchase: 0,
+      active: true
+    });
+    store.getState().saveCoupon({
+      code: "TEST15",
+      description: "20% actualizado",
+      type: "percentage",
+      value: 20,
+      minimumPurchase: 0,
+      active: true
+    });
+    const matches = store.getState().customCoupons.filter((c) => c.code === "TEST15");
+    expect(matches).toHaveLength(1);
+    expect(matches[0]?.value).toBe(20);
+  });
+
+  it("valida transiciones de estado y restaura stock una sola vez al cancelar o devolver", async () => {
+    const store = await readyStore();
+    expect(store.getState().addToCart({ ...firstItem, quantity: 2 })).toBe(true);
+    expect(store.getState().addToCart({ ...secondItem, quantity: 1 })).toBe(true);
+    const order = store.getState().checkout()!;
+    expect(store.getState().inventory[firstVariant.id]).toBe(firstVariant.stock - 2);
+    expect(store.getState().inventory[secondVariant.id]).toBe(secondVariant.stock - 1);
+
+    // No se puede devolver un pedido que no ha sido despachado.
+    store.getState().updateOrderStatus(order.id, "devuelto");
+    expect(store.getState().orders.find((o) => o.id === order.id)?.status).toBe("pendiente");
+    expect(store.getState().inventory[firstVariant.id]).toBe(firstVariant.stock - 2);
+
+    // Transición válida a cancelado restaura el stock atómicamente.
+    store.getState().updateOrderStatus(order.id, "preparando");
+    expect(store.getState().orders.find((o) => o.id === order.id)?.status).toBe("preparando");
+    store.getState().updateOrderStatus(order.id, "cancelado");
+    expect(store.getState().orders.find((o) => o.id === order.id)?.status).toBe("cancelado");
+    expect(store.getState().inventory[firstVariant.id]).toBe(firstVariant.stock);
+    expect(store.getState().inventory[secondVariant.id]).toBe(secondVariant.stock);
+
+    // Desde cancelado no se vuelve a abrir ni se duplica la restauración al intentar devolver.
+    store.getState().updateOrderStatus(order.id, "devuelto");
+    store.getState().updateOrderStatus(order.id, "pendiente");
+    expect(store.getState().orders.find((o) => o.id === order.id)?.status).toBe("cancelado");
+    expect(store.getState().inventory[firstVariant.id]).toBe(firstVariant.stock);
+
+    // Flujo de entrega y devolución también restaura stock sin permitir retrocesos ni doble devolución.
+    expect(store.getState().addToCart({ ...firstItem, quantity: 3 })).toBe(true);
+    const delivered = store.getState().checkout()!;
+    expect(store.getState().inventory[firstVariant.id]).toBe(firstVariant.stock - 3);
+    store.getState().updateOrderStatus(delivered.id, "despachado");
+    store.getState().updateOrderStatus(delivered.id, "entregado");
+    store.getState().updateOrderStatus(delivered.id, "pendiente");
+    expect(store.getState().orders.find((o) => o.id === delivered.id)?.status).toBe("entregado");
+    store.getState().updateOrderStatus(delivered.id, "devuelto");
+    expect(store.getState().orders.find((o) => o.id === delivered.id)?.status).toBe("devuelto");
+    expect(store.getState().inventory[firstVariant.id]).toBe(firstVariant.stock);
+
+    store.getState().updateOrderStatus(delivered.id, "cancelado");
+    expect(store.getState().orders.find((o) => o.id === delivered.id)?.status).toBe("devuelto");
+    expect(store.getState().inventory[firstVariant.id]).toBe(firstVariant.stock);
+  });
 });

@@ -60,6 +60,7 @@ export function getLowStockProducts(products: readonly Product[], threshold = 3)
 }
 
 export function getInventoryValue(products: readonly Product[]): number {
+  // Incluye productos archivados porque el stock físico sigue inmovilizado hasta liquidarse o darse de baja.
   return products.reduce((value, product) =>
     value + product.price * product.variants.reduce((units, variant) => units + variant.stock, 0),
   0);

@@ -121,6 +121,7 @@ export function CatalogSearch({ products, filters, isCatalog, onSearch }: Props)
               id={`${optionsId}-${index}`}
               key={product.id}
               role="option"
+              tabIndex={-1}
               aria-selected={highlighted === index}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => submit(product.name)}

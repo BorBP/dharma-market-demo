@@ -48,12 +48,21 @@ export function catalogState(products: Product[], cart: CartItem[]) {
   const available = new Map(products.filter((product) => product.active)
     .flatMap((product) => product.variants.map((variant) => [variant.id, product.id] as const)));
 
+  // Ajusta la cantidad al stock vigente en vez de descartar el ítem si el stock bajó levemente.
+  const normalizedCart: CartItem[] = [];
+  for (const item of cart) {
+    if (available.get(item.variantId) !== item.productId) continue;
+    if (!isNonnegativeInteger(item.quantity) || item.quantity <= 0) continue;
+    const stock = inventory[item.variantId] ?? 0;
+    if (stock <= 0) continue;
+    const quantity = Math.min(item.quantity, stock);
+    normalizedCart.push(quantity === item.quantity ? item : { ...item, quantity });
+  }
+
   return {
     products,
     inventory,
-    cart: cart.filter((item) =>
-      available.get(item.variantId) === item.productId && item.quantity <= (inventory[item.variantId] ?? 0)
-    )
+    cart: normalizedCart
   };
 }
 

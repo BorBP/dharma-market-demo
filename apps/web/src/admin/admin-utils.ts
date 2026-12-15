@@ -49,13 +49,62 @@ export function parseCLP(value: string) {
 }
 
 const thresholdKey = "dharma:admin:low-stock";
+const adminRoleKey = "dharma:admin:role";
+
+function getStorage(kind: "localStorage" | "sessionStorage"): Storage | null {
+  try {
+    // Algunos navegadores lanzan SecurityError incluso al acceder a la propiedad.
+    return globalThis[kind] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readStorage(kind: "localStorage" | "sessionStorage", key: string): string | null {
+  try {
+    return getStorage(kind)?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(kind: "localStorage" | "sessionStorage", key: string, value: string) {
+  try {
+    getStorage(kind)?.setItem(key, value);
+  } catch {
+    // Ignora errores de cuota o bloqueo de almacenamiento en modo demo.
+  }
+}
+
+function removeStorage(kind: "localStorage" | "sessionStorage", key: string) {
+  try {
+    getStorage(kind)?.removeItem(key);
+  } catch {
+    // Ignora errores si el navegador restringe Web Storage.
+  }
+}
 
 export function readThreshold() {
-  const saved = localStorage.getItem(thresholdKey);
+  const saved = readStorage("localStorage", thresholdKey);
   const value = saved === null ? NaN : Number(saved);
   return Number.isSafeInteger(value) && value >= 0 ? value : 3;
 }
 
 export function saveThreshold(value: number) {
-  localStorage.setItem(thresholdKey, String(value));
+  writeStorage("localStorage", thresholdKey, String(value));
+}
+
+export function readAdminSession(): boolean {
+  return readStorage("sessionStorage", adminRoleKey) === "admin";
+}
+
+export function writeAdminSession(active: boolean) {
+  if (active) writeStorage("sessionStorage", adminRoleKey, "admin");
+  else removeStorage("sessionStorage", adminRoleKey);
+}
+
+export function createFallbackId(): string {
+  // Respaldo para contextos HTTP en red local donde crypto.randomUUID no está disponible.
+  return globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }
