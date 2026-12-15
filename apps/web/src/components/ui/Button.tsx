@@ -24,7 +24,7 @@ export function Button({
     <button
       className={[
         "min-h-11 px-6 py-3 text-sm font-medium",
-        "transition-colors duration-300",
+        "transition-colors transition-transform duration-150 ease-out active:scale-[0.97]",
         "disabled:opacity-50 disabled:cursor-not-allowed",
         variants[variant],
         fullWidth ? "w-full" : "",

@@ -21,7 +21,7 @@ export function Hanko({
         {text}
       </span>
 
-      <span className="text-[10px] uppercase tracking-widest">
+      <span className="text-xs font-medium text-sumi">
         {label}
       </span>
     </div>

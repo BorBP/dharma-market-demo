@@ -51,14 +51,14 @@ function RestockDialog({ row, onClose, notify }: { row: InventoryRow; onClose: (
 
   return (
     <Dialog title="Reponer stock" onClose={onClose}>
-      <p className="mb-4 text-sm text-indigo">{row.product.name} · {row.colorName} · Talla {formatSize(row.variant.size)}</p>
+      <p className="mb-4 break-words text-sm text-indigo">{row.product.name} · {row.colorName} · Talla {formatSize(row.variant.size)}</p>
       <form className="grid gap-4" onSubmit={restock}>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Cantidad a reponer">
             <input className={fieldClass} name="quantity" type="number" min="1" step="1" required />
           </Field>
           <Field label="Costo unitario (CLP)" hint="Opcional">
-            <input className={fieldClass} name="unitCost" inputMode="numeric" placeholder="$8.990" />
+            <input aria-label="Costo unitario (CLP)" className={fieldClass} name="unitCost" inputMode="numeric" placeholder="$8.990" />
           </Field>
         </div>
         <Field label="Proveedor" hint="Opcional">
@@ -157,6 +157,7 @@ export default function InventoryPage({ notify }: { notify: Notify }) {
       <div className="grid items-end gap-4 rounded-brand border border-border bg-white p-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto]">
         <Field label="Buscar variantes">
           <input
+            aria-label="Buscar variantes"
             className={fieldClass}
             type="search"
             placeholder="Producto, color o talla"
@@ -186,7 +187,7 @@ export default function InventoryPage({ notify }: { notify: Notify }) {
           <Button variant="outline" type="submit">Guardar umbral</Button>
         </form>
       </div>
-      <div className="flex flex-wrap justify-between gap-2 text-sm" aria-live="polite">
+      <div className="flex flex-wrap justify-between gap-2 text-sm tabular-nums" aria-live="polite">
         <p className="text-indigo">{formatNumber(filtered.length)} {filtered.length === 1 ? "variante" : "variantes"}</p>
         <p className={lowCount ? "text-shu" : "text-indigo"}>
           {lowCount ? formatNumber(lowCount) + (lowCount === 1 ? " variante en alerta" : " variantes en alerta") : "Sin alertas de stock bajo"}
@@ -205,7 +206,8 @@ export default function InventoryPage({ notify }: { notify: Notify }) {
                 </Cell>
                 <Cell label="Color">
                   <span className="inline-flex min-w-0 items-center gap-2">
-                    {colorHex && <span aria-hidden="true" className="h-3.5 w-3.5 shrink-0 rounded-full border border-border" style={{ backgroundColor: colorHex }} />}
+                    {/* Muestra de color cuadrada para distinguir el tono sin usar un punto de estado circular */}
+                    {colorHex && <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-brand border border-border" style={{ backgroundColor: colorHex }} />}
                     <span className="break-words">{colorName}</span>
                   </span>
                 </Cell>

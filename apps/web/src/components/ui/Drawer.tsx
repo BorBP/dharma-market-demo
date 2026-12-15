@@ -19,11 +19,16 @@ export function Drawer({
 
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -40,9 +45,9 @@ export function Drawer({
         aria-modal="true"
         aria-label="Carrito de compras"
         className="
-          absolute right-0 top-0 h-full w-full max-w-md
-          bg-washi shadow-2xl p-6
-          overflow-y-auto
+          absolute right-0 top-0 h-dvh w-full max-w-md
+          bg-washi shadow-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]
+          overflow-y-auto overscroll-contain
         "
       >
         {children}
