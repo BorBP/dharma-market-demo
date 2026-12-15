@@ -1,0 +1,11 @@
+{
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build:web",
+  "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/producto/:slug", "destination": "/index.html" },
+    { "source": "/((?!assets/|favicon\\.svg$|icons\\.svg$).*)", "destination": "/index.html" }
+  ]
+}
