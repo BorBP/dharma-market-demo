@@ -190,6 +190,9 @@ importers:
       vite:
         specifier: ^8.4.0
         version: 8.4.0(@types/node@26.6.11)(@vitejs/devtools@0.8.3)(jiti@2.7.0)(terser@5.51.4)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.0)
 
   packages/config: {}
 
