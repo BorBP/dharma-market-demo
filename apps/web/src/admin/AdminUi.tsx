@@ -2,7 +2,7 @@ import { cloneElement, useEffect, useId, useRef } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { Button } from "../components/ui/Button";
 
-export const fieldClass = "min-h-11 w-full rounded-brand border border-border bg-white px-3 py-2 text-sm text-sumi";
+export const fieldClass = "min-h-11 w-full rounded-brand border border-border bg-white px-3 py-2 text-base text-sumi sm:text-sm";
 const linkClass = "inline-flex min-h-11 items-center justify-center rounded-brand px-4 py-2 text-sm font-medium";
 export const primaryLinkClass = linkClass + " bg-sumi text-washi hover:bg-shu";
 export const outlineLinkClass = linkClass + " border border-sumi hover:bg-stone/35";
@@ -14,9 +14,9 @@ export function PageHeading({ title, description, action }: {
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="space-y-2">
-        <h1 tabIndex={-1} className="font-display text-4xl leading-tight sm:text-5xl">{title}</h1>
-        <p className="text-sm leading-relaxed text-indigo">{description}</p>
+      <div className="min-w-0 space-y-2">
+        <h1 tabIndex={-1} className="break-words font-display text-4xl leading-tight sm:text-5xl">{title}</h1>
+        <p className="break-words text-sm leading-relaxed text-indigo">{description}</p>
       </div>
       {action}
     </header>
@@ -73,7 +73,7 @@ export function Dialog({ title, onClose, children }: {
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-brand border border-border bg-washi p-5 text-sumi shadow-2xl backdrop:bg-sumi/65 sm:p-7"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-brand border border-border bg-washi p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-sumi shadow-2xl backdrop:bg-sumi/65 sm:p-7"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
     >
       <div className="mb-5 flex items-start justify-between gap-4 border-b border-border pb-3">

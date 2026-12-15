@@ -21,7 +21,7 @@ export function Toast({
       role="status"
       aria-live="polite"
       className={[
-        "fixed bottom-5 right-5 z-100",
+        "fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-100",
         "bg-washi border-l-4 shadow-lg p-4 max-w-sm",
         colors[type]
       ].join(" ")}

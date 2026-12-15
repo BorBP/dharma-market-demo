@@ -72,7 +72,7 @@ function SalesChart({ sales }: { sales: { date: string; total: number }[] }) {
       </div>
       <details className="mt-4 border-t border-border pt-3 text-sm">
         <summary className="cursor-pointer text-indigo">Ver importes por día</summary>
-        <dl className="mt-3 grid max-h-48 gap-1 overflow-y-auto pr-3">
+        <dl className="mt-3 grid max-h-48 gap-1 overflow-y-auto overscroll-contain pr-3 tabular-nums">
           {sales.map(({ date, total }) => (
             <div key={date} className="flex justify-between gap-3">
               <dt>{shortDate(new Date(date))}</dt><dd>{formatCLP(total)}</dd>
@@ -137,7 +137,7 @@ export default function DashboardPage() {
             <dd className="mt-2 break-words font-display text-2xl tabular-nums sm:text-3xl">{value}</dd>
             {detail && <dd className="mt-2 text-xs text-indigo">{detail}</dd>}
             {label === "Productos con stock bajo" && (
-              <dd><Link className="mt-2 inline-block text-xs text-shu underline underline-offset-4" to="/admin/inventario?stock=bajo">Ver alertas</Link></dd>
+              <dd><Link className="mt-1 inline-flex min-h-11 items-center text-xs text-shu underline underline-offset-4" to="/admin/inventario?stock=bajo">Ver alertas</Link></dd>
             )}
           </div>
         ))}
@@ -153,7 +153,7 @@ export default function DashboardPage() {
             <ol className="divide-y divide-border">
               {top.map(({ productId, unitsSold }) => (
                 <li key={productId} className="flex items-center justify-between gap-3 py-3 text-sm">
-                  <span>{productNames.get(productId) ?? productId}</span>
+                  <span className="min-w-0 break-words">{productNames.get(productId) ?? productId}</span>
                   <span className="shrink-0 tabular-nums text-indigo">{formatNumber(unitsSold)} {unitsSold === 1 ? "unidad" : "unidades"}</span>
                 </li>
               ))}

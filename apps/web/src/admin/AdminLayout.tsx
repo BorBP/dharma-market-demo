@@ -69,7 +69,7 @@ function DemoAccess({ onEnter, main }: { onEnter: () => void; main: Ref<HTMLElem
           {invalid && <p id="admin-pin-error" role="alert" className="text-sm text-shu">El PIN ingresado es incorrecto.</p>}
           <div className="flex flex-wrap items-center gap-4">
             <Button type="submit">Entrar como administrador</Button>
-            <Link to="/" className="py-2 text-sm text-indigo underline underline-offset-4">Ir a la tienda</Link>
+            <Link to="/" className="inline-flex min-h-11 items-center py-2 text-sm text-indigo underline underline-offset-4">Ir a la tienda</Link>
           </div>
         </form>
       </div>

@@ -22,7 +22,7 @@ export function Badge({
     <span
       {...props}
       className={[
-        "inline-flex px-3 py-1 text-[10px] uppercase tracking-widest",
+        "inline-flex rounded-brand px-2.5 py-1 text-xs font-medium leading-none",
         styles[variant],
         className
       ].join(" ")}
